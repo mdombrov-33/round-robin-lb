@@ -40,7 +40,7 @@ A simple yet robust HTTP load balancer implementation in Go that distributes inc
 
          Round-Robin Algorithm:
          Request 1 → Backend 1
-         Request 2 → Backend 2  
+         Request 2 → Backend 2
          Request 3 → Backend 1
          Request 4 → Backend 2
          ...
@@ -49,56 +49,65 @@ A simple yet robust HTTP load balancer implementation in Go that distributes inc
 ## How It Works
 
 ### 1. Round-Robin Algorithm
+
 The load balancer maintains an atomic counter that increments with each request, ensuring thread-safe distribution of requests across backends.
 
 ### 2. Health Monitoring
+
 - Every 20 seconds, the load balancer checks each backend's health
 - Uses TCP connection attempts to determine if a backend is alive
 - Automatically marks unhealthy backends as "down"
 
 ### 3. Error Handling & Retries
+
 - If a request fails, it retries up to 3 times on the same backend
 - After 3 failed retries, marks the backend as down
 - Attempts the request on the next available backend
 - Maximum of 3 total attempts across all backends
 
 ### 4. Automatic Recovery
+
 - Health checks continuously monitor backend status
 - Automatically brings backends back online when they recover
 
 ## Getting Started
 
 ### Prerequisites
+
 - Go 1.16 or higher
 
 ### Running the Load Balancer
 
 1. **Clone the repository**
+
    ```bash
    git clone <your-repo-url>
    cd round-robin-lb
    ```
 
 2. **Start the load balancer**
+
    ```bash
    go run main.go
    ```
+
    The load balancer will start on port `7070`
 
 3. **Set up backend servers**
-   
+
    Create simple backend servers for testing:
-   
+
    **Backend Server 1** (save as `backend1.go`):
+
    ```go
    package main
-   
+
    import (
        "fmt"
        "log"
        "net/http"
    )
-   
+
    func main() {
        http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
            fmt.Fprintf(w, "Response from Backend Server 1\n")
@@ -107,17 +116,18 @@ The load balancer maintains an atomic counter that increments with each request,
        log.Fatal(http.ListenAndServe(":8081", nil))
    }
    ```
-   
+
    **Backend Server 2** (save as `backend2.go`):
+
    ```go
    package main
-   
+
    import (
        "fmt"
        "log"
        "net/http"
    )
-   
+
    func main() {
        http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
            fmt.Fprintf(w, "Response from Backend Server 2\n")
@@ -128,25 +138,29 @@ The load balancer maintains an atomic counter that increments with each request,
    ```
 
 4. **Start backend servers** (in separate terminals):
+
    ```bash
    go run backend1.go
    ```
+
    ```bash
    go run backend2.go
    ```
 
 5. **Test the load balancer**:
+
    ```bash
    curl http://localhost:7070
    curl http://localhost:7070
    curl http://localhost:7070
    ```
-   
+
    You should see responses alternating between Backend Server 1 and 2.
 
 ## Configuration
 
 The load balancer is currently configured for two backend servers:
+
 - `http://localhost:8081`
 - `http://localhost:8082`
 
@@ -177,18 +191,23 @@ The load balancer provides comprehensive logging:
 ## Key Components
 
 ### Backend
+
 Represents a backend server with:
+
 - URL and alive status
 - Thread-safe status updates using mutex
 - Reverse proxy for request forwarding
 
 ### ServerPool
+
 Manages the collection of backends:
+
 - Round-robin selection algorithm
 - Atomic operations for thread safety
 - Health checking capabilities
 
 ### Load Balancer Function
+
 - Handles incoming HTTP requests
 - Implements retry logic
 - Manages request context and attempts
@@ -203,11 +222,3 @@ This project demonstrates:
 4. **Health Monitoring**: TCP-based health checks
 5. **Error Handling**: Graceful degradation and retry mechanisms
 6. **HTTP Server Development**: Building robust HTTP services in Go
-
-## Contributing
-
-Feel free to fork this project and submit pull requests for improvements or additional features!
-
-## License
-
-This project is open source and available under the [MIT License](LICENSE).
